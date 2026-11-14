@@ -1,0 +1,21 @@
+vehicle_id,vehicle_type,cargo_type,capacity_kg,current_lat,current_lon,destination,dest_lat,dest_lon,status,last_updated
+VEH000,mini_truck,medical_supplies,1000,26.5776011,93.7943987,热米,29.0505799,93.3392107,in_transit,2026-09-06 19:27:29
+VEH001,truck,food_relief,1000,25.5833402,91.9017882,কাটাইল বাজার,24.6917736,90.9177187,in_transit,2026-09-06 19:27:29
+VEH002,van,construction_material,5000,24.8384723,92.7712959,Nahortoli Tea Garden Hospital,27.4699353,95.0821294,loading,2026-09-06 19:27:29
+VEH003,van,general_cargo,2000,26.7084744,94.2387667,unnamed,24.6486287,90.8872986,in_transit,2026-09-06 19:27:29
+VEH004,motorbike_courier,construction_material,500,26.7085936,94.2391985,Gyalpoizhing BHU I,27.2306472,91.1975952,in_transit,2026-09-06 19:27:29
+VEH005,truck,food_relief,1000,23.0162,91.4002859,Tahirpur Upazila Health Complex,25.0979172,91.1854831,delayed,2026-09-06 19:27:29
+VEH006,van,food_relief,2000,29.3040952,94.3433407,Community Health Centre,26.3933509,94.5331556,in_transit,2026-09-06 19:27:29
+VEH007,van,medical_supplies,5000,29.3040651,94.3428732,Furkating Junction,26.4647187,94.0018343,in_transit,2026-09-06 19:27:29
+VEH008,van,general_cargo,5000,26.1705061,91.6798694,"Zilla Cooperative Officers Office, Government office",24.7630518,90.4050051,delayed,2026-09-06 19:27:29
+VEH009,mini_truck,medical_supplies,500,24.2269005,90.4305012,Upazila Cooperative Office,25.1187233,90.33877,in_transit,2026-09-06 19:27:29
+VEH010,mini_truck,food_relief,1000,24.8390522,92.7700886,Sowari Poitari Bazar,26.1033758,90.3738902,delayed,2026-09-06 19:27:29
+VEH011,van,medical_supplies,5000,23.5265876,91.6859242,Adhunik Hospital আধুনিক হাসপাতালের,24.8976687,91.8619681,in_transit,2026-09-06 19:27:29
+VEH012,truck,food_relief,1000,28.0733297,95.3347488,Shukriya Market,24.8943425,91.8696302,in_transit,2026-09-06 19:27:29
+VEH013,truck,general_cargo,5000,26.7085936,94.2391985,Hazi Zafar Market হাজী জাফর বাজার,23.0236018,91.38392,loading,2026-09-06 19:27:29
+VEH014,motorbike_courier,food_relief,1000,28.0732693,95.3346454,unnamed,25.0854159,91.7564805,in_transit,2026-09-06 19:27:29
+VEH015,motorbike_courier,medical_supplies,2000,24.2264322,90.4276849,Indu Eye Hospital,26.4423588,91.4429223,in_transit,2026-09-06 19:27:29
+VEH016,van,general_cargo,1000,29.3035066,94.3438319,Pretengma BHU,26.9887428,91.3966613,delivered,2026-09-06 19:27:29
+VEH017,mini_truck,construction_material,2000,29.3028586,94.3433279,unnamed,25.1775732,89.8703883,loading,2026-09-06 19:27:29
+VEH018,motorbike_courier,construction_material,5000,24.8384723,92.7712959,"Hamidpur Bazar, Market",24.3959963,89.993159,loading,2026-09-06 19:27:29
+VEH019,motorbike_courier,food_relief,2000,26.1227809,91.809533,"Yogania Union Health and Family Welfare Center, Yogania Hospital",25.0604908,90.1781986,delayed,2026-09-06 19:27:29

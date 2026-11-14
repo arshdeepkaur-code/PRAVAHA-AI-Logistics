@@ -1,0 +1,2759 @@
+<!--index.html-->
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <title>PRAVAHA — AI Logistics & Accessibility Intelligence</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <style>
+    :root {
+      --navy: #0f2747;
+      --blue: #1d65c1;
+      --cyan: #1aa7a1;
+      --green: #16845b;
+      --green-bg: #e8f7f0;
+      --orange: #c77916;
+      --orange-bg: #fff5e4;
+      --red: #c83d4a;
+      --red-bg: #fff0f1;
+      --ink: #1d2939;
+      --muted: #667085;
+      --line: #dfe5ec;
+      --bg: #f5f7fa;
+      --card: #fff;
+      --shadow: 0 4px 16px rgba(16, 42, 67, .07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    
+
+    /* =========================
+       APP LAYOUT
+       ========================= */
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #eef1f5 25%, #e2e6ec 37%, #eef1f5 63%);
+      background-size: 400% 100%;
+      animation: skeleton-shimmer 1.4s ease infinite;
+      border-radius: 4px; color: transparent !important;
+    }
+    @keyframes skeleton-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; }
+   .toast { color: #fff; padding: 12px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,.15); max-width: 320px; opacity: 0; transform: translateX(20px); transition: all .25s; }
+   .toast.show { opacity: 1; transform: translateX(0); }
+   .data-sources { margin-top: 16px; padding: 14px 18px; background: #f7f9fc; border: 1px solid var(--line); border-radius: 10px; font-size: 10.5px; color: var(--muted); line-height: 1.7; }
+   .data-sources b { color: var(--navy); }
+
+    .sidebar {
+      width: 250px;
+      min-width: 250px;
+      background: var(--navy);
+      color: #fff;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .brand {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      padding: 0 10px 26px;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 7px;
+      font-size: 11px;
+      line-height: 1.45;
+      font-weight: 400;
+      color: #c8d7e8;
+      letter-spacing: 0;
+    }
+
+    .nav-title {
+      padding: 0 10px 10px;
+      color: #91a9c2;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #d5e1ed;
+      text-align: left;
+      padding: 12px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: .15s;
+    }
+
+    .nav button:hover {
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+    }
+
+    .nav button.active {
+      background: #1d65c1;
+      color: #fff;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7991aa;
+      display: inline-block;
+    }
+
+    .nav button.active .dot {
+      background: #fff;
+    }
+
+    .side-bottom {
+      margin-top: auto;
+      padding: 18px 10px 4px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #9fb2c7;
+    }
+
+    .side-bottom b {
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 66px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .page-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      color: var(--navy);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .content {
+      padding: 24px 28px 40px;
+    }
+
+    /* =========================
+       PAGES
+       ========================= */
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* =========================
+       CARDS
+       ========================= */
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 9px;
+      text-transform: uppercase;
+      letter-spacing: .35px;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      line-height: 1.1;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .stat-note {
+      margin-top: 7px;
+      color: #8491a1;
+      font-size: 11px;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      min-height: 54px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: .45px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    /* =========================
+       MAPS
+       ========================= */
+
+    #dashboardMap {
+      width: 100%;
+      height: 420px;
+      min-height: 420px;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+    }
+
+    #routeMap {
+      width: 100%;
+      height: 500px;
+      min-height: 500px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+
+
+    .leaflet-container {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* =========================
+       LEGEND
+       ========================= */
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* =========================
+       AI BOX
+       ========================= */
+
+    .ai-box {
+      padding: 15px 18px;
+      min-height: 150px;
+    }
+
+    .ai-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ai-row:last-child {
+      border-bottom: 0;
+    }
+
+    .ai-row .label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .ai-row .value {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: right;
+    }
+
+    .alerts {
+      max-height: 210px;
+      overflow: auto;
+    }
+
+    .alert {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .alert:last-child {
+      border-bottom: 0;
+    }
+
+    .alert-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex: none;
+    }
+
+    .alert-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .alert-meta {
+      margin-top: 3px;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* =========================
+       BADGES
+       ========================= */
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .3px;
+      white-space: nowrap;
+    }
+
+    .badge.green {
+      color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .badge.orange {
+      color: var(--orange);
+      background: var(--orange-bg);
+    }
+
+    .badge.red {
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    /* =========================
+       ROUTE FORM
+       ========================= */
+
+    .route-card {
+      margin-top: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .35px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #cfd7e2;
+      border-radius: 7px;
+      background: #fff;
+      padding: 9px 11px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 101, 193, .1);
+    }
+
+    .btn {
+      min-height: 40px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      padding: 10px 17px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      filter: brightness(.95);
+    }
+
+    .btn:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .notice {
+      margin-top: 13px;
+      padding: 11px 13px;
+      border: 1px solid #dbe4ef;
+      background: #f7f9fc;
+      border-radius: 7px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    /* =========================
+       TABLES
+       ========================= */
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    .table th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .35px;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .table tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .risk-low {
+      color: var(--green) !important;
+      font-weight: 800;
+    }
+
+    .risk-medium {
+      color: var(--orange) !important;
+      font-weight: 800;
+    }
+
+    .risk-high {
+      color: var(--red) !important;
+      font-weight: 800;
+    }
+
+    /* =========================
+       INCIDENTS
+       ========================= */
+
+    .incident-form {
+      display: grid;
+      grid-template-columns: 1fr 180px 1.5fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    /* =========================
+       ANALYTICS
+       ========================= */
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .chart-card {
+      padding-bottom: 16px;
+    }
+
+    .chart-title {
+      padding: 18px 18px 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .chart-wrap {
+      height: 250px;
+      padding: 14px 18px 4px;
+    }
+
+    .insight {
+      margin: 8px 18px 0;
+      padding: 11px 12px;
+      border-left: 3px solid var(--blue);
+      background: #f7f9fc;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .insight b {
+      color: var(--navy);
+    }
+
+    .conclusion {
+      margin-top: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .conclusion h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--navy);
+      letter-spacing: .5px;
+    }
+
+    .conclusion p {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    /* =========================
+       ROUTE MODAL
+       ========================= */
+
+    #routeModal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999 !important;
+      backdrop-filter: blur(2px);
+    }
+
+    .route-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+    }
+
+    .route-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      background: #f7f9fc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+    }
+
+    .metric span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric b {
+      font-size: 17px;
+      color: var(--navy);
+    }
+
+    .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 390px;
+      overflow: auto;
+      padding-right: 3px;
+    }
+
+    .route-option {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 13px;
+      background: #fff;
+    }
+
+    .route-option.recommended {
+      border: 2px solid var(--green);
+      background: #fbfffd;
+    }
+
+    .route-option.alternative {
+      border-style: dashed;
+    }
+
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .route-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.4;
+    }
+
+    .route-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .route-metrics>div {
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 8px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .route-metrics strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--navy);
+    }
+
+    .why {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.55;
+    }
+
+    .why b {
+      color: var(--navy);
+    }
+
+    /* =========================
+       SPINNER
+       ========================= */
+
+    .spinner {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 2px solid rgba(255, 255, 255, .45);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-right: 6px;
+      vertical-align: -2px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* =========================
+       RESPONSIVE
+       ========================= */
+
+    @media(max-width:1200px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .form-grid .btn {
+        width: max-content;
+      }
+
+      .incident-form {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .route-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:800px) {
+      .sidebar {
+        width: 210px;
+        min-width: 210px;
+      }
+
+      .content {
+        padding: 18px;
+      }
+
+      .topbar {
+        padding: 0 18px;
+      }
+
+      .charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:650px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 15px;
+      }
+
+      .brand {
+        padding-bottom: 14px;
+      }
+
+      .nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .side-bottom {
+        display: none;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .incident-form {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        position: relative;
+      }
+
+      .status {
+        display: none;
+      }
+
+      #routeModal {
+        padding: 12px !important;
+      }
+
+      #routeMap {
+        height: 400px;
+        min-height: 400px;
+      }
+
+      .route-summary {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- =========================
+       SIDEBAR
+       ========================= -->
+
+    <aside class="sidebar">
+
+      <div class="brand">
+        PRAVAHA
+        <small>
+          AI-Powered Logistics & Accessibility Intelligence
+        </small>
+      </div>
+
+      <div class="nav-title">OPERATIONS</div>
+
+      <nav class="nav">
+        <button class="active" data-page="dashboard">
+          <span class="dot"></span>
+          Dashboard
+        </button>
+
+        <button data-page="roads">
+          <span class="dot"></span>
+          Road Network
+        </button>
+
+        <button data-page="vehicles">
+          <span class="dot"></span>
+          Vehicles
+        </button>
+
+        <button data-page="incidents">
+          <span class="dot"></span>
+          Incidents
+        </button>
+
+        <button data-page="analytics">
+          <span class="dot"></span>
+          Analytics
+        </button>
+      </nav>
+
+      <div class="side-bottom">
+        <b>SIH26002</b> — Transportation & Logistics
+        <br>
+        North Eastern Region, India
+        <br><br>
+        Prototype decision-support system
+      </div>
+
+    </aside>
+
+
+    <!-- =========================
+       MAIN
+       ========================= -->
+
+    <main class="main">
+
+      <header class="topbar">
+
+        <div class="page-title" id="pageTitle">
+          DASHBOARD
+        </div>
+
+        <div class="status">
+          <i></i>
+          <b>PROTOTYPE MODE</b>
+          <span id="clock"></span>
+        </div>
+
+      </header>
+
+
+      <div class="content">
+
+        <!-- =========================
+           DASHBOARD
+           ========================= -->
+
+        <section id="dashboard" class="page active">
+
+          <div class="cards">
+
+  <div class="stat">
+    <div class="stat-label">
+      NETWORK COVERAGE
+    </div>
+
+    <div class="stat-value" id="statRoads">
+      27,212
+    </div>
+
+    <div class="stat-note">
+      Road segments
+    </div>
+  </div>
+
+
+  <div class="stat">
+    <div class="stat-label">
+      AT-RISK ROUTES
+    </div>
+
+    <div class="stat-value" id="statHigh">
+      —
+    </div>
+
+    <div class="stat-note">
+      Currently flagged
+    </div>
+  </div>
+
+
+  <div class="stat">
+    <div class="stat-label">
+      ROAD CONDITION
+    </div>
+
+    <div class="stat-value" id="statCondition">
+      —
+    </div>
+
+    <div class="stat-note">
+      Network average
+    </div>
+  </div>
+
+
+  <div class="stat">
+    <div class="stat-label">
+      ACTIVE ALERTS
+    </div>
+
+    <div class="stat-value" id="statAlerts">
+      —
+    </div>
+
+    <div class="stat-note">
+      Priority issues
+    </div>
+  </div>
+
+</div>
+
+
+              <div class="grid2">
+
+                  <!-- ROAD MAP -->
+
+                  <div class="card">
+
+                    <div class="card-head">
+
+                      NETWORK RISK OVERVIEW
+
+                      <div class="legend">
+
+                        <span>
+                          <i style="background:#16845b"></i>
+                          Low
+                        </span>
+
+                        <span>
+                          <i style="background:#c77916"></i>
+                          Medium
+                        </span>
+
+                        <span>
+                          <i style="background:#c83d4a"></i>
+                          High
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                    <div id="dashboardMap" class="map"></div>
+
+                  </div>
+
+
+                  <!-- AI INTELLIGENCE -->
+
+                  <div class="card">
+
+                    <div class="card-head">
+                      NETWORK INTELLIGENCE
+                    </div>
+
+                    <div class="ai-box" id="aiNetwork"></div>
+
+
+                    <div class="card-head">
+                      ACTIVE ALERTS
+                    </div>
+
+                    <div class="ai-box alerts" id="alerts"></div>
+
+                  </div>
+
+                </div>
+
+
+                <!-- ROUTE OPTIMIZATION -->
+
+                <div class="card route-card">
+
+                  <div class="card-head">
+
+                    AI ROUTE OPTIMIZATION
+
+                    <span class="badge green">
+                      AI RECOMMENDED
+                    </span>
+
+                  </div>
+
+                  <div class="data-sources">
+                    <b>Data sources:</b> Road network &amp; locations — OpenStreetMap ·
+                    Rainfall — India-WRIS/NRSC (indiadataportal.com) ·
+                    Terrain &amp; elevation — NASA SRTM (Open-Elevation API) ·
+                    Live weather — Open-Meteo · Route geometry — OSRM ·
+                    AI model — XGBoost trained on the above.
+                  </div>
+
+                  <div class="card-body">
+
+                    <div class="form-grid">
+
+                      <div class="field">
+                        <label>Source</label>
+                        <select id="source"></select>
+                      </div>
+
+
+                      <div class="field">
+                        <label>Destination</label>
+                        <select id="destination"></select>
+                      </div>
+
+
+                      <div class="field">
+                        <label>Cargo Type</label>
+
+                        <select id="cargo">
+                          <option>Medical Supplies</option>
+                          <option>Food & Relief</option>
+                          <option>Equipment</option>
+                          <option>General Cargo</option>
+                        </select>
+                      </div>
+
+
+                      <div class="field">
+                        <label>Priority</label>
+
+                        <select id="priority">
+                          <option>Critical</option>
+                          <option>High</option>
+                          <option>Normal</option>
+                        </select>
+                      </div>
+
+
+                      <button class="btn" id="analyzeBtn">
+                        Analyze Route
+                      </button>
+
+                    </div>
+
+
+                    <div class="notice">
+                      Compare available routes using travel time, distance and predicted road conditions.
+                    </div>
+
+                  </div>
+
+                </div>
+
+        </section>
+
+
+        <!-- =========================
+           ROADS
+           ========================= -->
+
+        <section id="roads" class="page">
+
+          <div class="card">
+
+            <div class="card-head">
+
+              ROAD NETWORK
+
+              <span class="badge green">
+                MODEL-BASED RISK
+              </span>
+
+            </div>
+
+            <div class="table-wrap">
+
+              <table class="table">
+
+                <thead>
+
+                  <tr>
+                    <th>Road</th>
+                    <th>State</th>
+                    <th>Type</th>
+                    <th>Risk</th>
+                    <th>Rainfall</th>
+                    <th>Slope</th>
+                    <th>Condition</th>
+                  </tr>
+
+                </thead>
+
+                <tbody id="roadTable"></tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- =========================
+           VEHICLES
+           ========================= -->
+
+        <section id="vehicles" class="page">
+
+          <div class="card">
+
+            <div class="card-head">
+              VEHICLE & SHIPMENT MONITORING
+            </div>
+
+            <div class="table-wrap">
+
+              <table class="table">
+
+                <thead>
+
+                  <tr>
+                    <th>Vehicle</th>
+                    <th>Type</th>
+                    <th>Cargo</th>
+                    <th>Destination</th>
+                    <th>Status</th>
+                    <th>ETA</th>
+                    <th>Route</th>
+                  </tr>
+
+                </thead>
+
+                <tbody id="vehicleTable"></tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- =========================
+           INCIDENTS
+           ========================= -->
+
+        <section id="incidents" class="page">
+
+          <div class="card">
+
+            <div class="card-head">
+              REPORT ROAD DISRUPTION
+            </div>
+
+            <div class="card-body">
+
+              <div class="incident-form">
+
+                <div class="field">
+
+                  <label>Road</label>
+
+                  <input id="incidentRoad" placeholder="e.g. NH-6 / District Link Road" />
+
+                </div>
+
+
+                <div class="field">
+
+                  <label>Severity</label>
+
+                  <select id="incidentSeverity">
+
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+
+                  </select>
+
+                </div>
+
+
+                <div class="field">
+
+                  <label>Description</label>
+
+                  <input id="incidentDescription" placeholder="Describe blockage, damage or weather disruption" />
+
+                </div>
+
+
+                <button class="btn" id="incidentBtn">
+                  Submit Report
+                </button>
+
+              </div>
+
+
+              <div class="notice">
+                Prototype reports update the dashboard alert layer.
+                In production, reports would be geo-tagged and verified
+                before becoming authoritative.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="card" style="margin-top:16px">
+
+            <div class="card-head">
+              RECENT REPORTS
+            </div>
+
+            <div class="table-wrap">
+
+              <table class="table">
+
+                <thead>
+
+                  <tr>
+                    <th>Road</th>
+                    <th>Severity</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                  </tr>
+
+                </thead>
+
+                <tbody id="incidentTable"></tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- =========================
+           ANALYTICS
+           ========================= -->
+
+        <section id="analytics" class="page">
+
+          <div class="charts">
+
+
+            <div class="card chart-card">
+
+              <div class="chart-title">
+                Risk Distribution
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="riskChart"></canvas>
+              </div>
+
+              <div class="insight">
+
+                <b>AI Insight:</b>
+
+                The model classifies road segments into low,
+                medium and high disruption-risk categories.
+                This gives operators a network-level view of where
+                additional monitoring or route review may be needed.
+
+              </div>
+
+            </div>
+
+
+            <div class="card chart-card">
+
+              <div class="chart-title">
+                Incident Types
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="rainChart"></canvas>
+              </div>
+
+              <div class="insight">
+
+                <b>AI Insight:</b>
+
+                Field-reported incidents are automatically classified by type(landslide, flood, road blockage, etc.) using keyword detection.
+                A cluster of incidents on one road automatically raises its
+                predicted risk level in the network view.
+
+              </div>
+
+            </div>
+
+
+            <div class="card chart-card">
+
+              <div class="chart-title">
+                Road Condition Distribution
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="conditionChart"></canvas>
+              </div>
+
+              <div class="insight">
+
+                <b>AI Insight:</b>
+
+                Road type and condition are included in the model
+                feature set. Comparing condition across road classes
+                helps identify corridors where reliability may need
+                closer attention.
+
+              </div>
+
+            </div>
+
+
+            <div class="card chart-card">
+
+              <div class="chart-title">
+                High-Risk Roads by State
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="featureChart"></canvas>
+              </div>
+
+              <div class="insight">
+
+                <b>AI Insight:</b>
+
+                PRAVAHA's current XGBoost model uses four inputs:
+                slope, road condition, average rainfall and encoded
+                road type. The model output becomes a route-ranking
+                signal rather than a replacement for the routing engine.
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="conclusion">
+
+            <h3>
+              AI NETWORK CONCLUSION
+            </h3>
+
+            <p>
+              PRAVAHA combines GIS routing with ML-based risk estimation
+              to move beyond a simple shortest-route decision. For each
+              candidate route, the system samples nearby road records,
+              obtains risk probabilities from the trained XGBoost model,
+              and combines predicted risk with travel time and distance
+              to rank the available routes. In the prototype, this is
+              decision support rather than an autonomous safety authority;
+              verified field reports and authoritative live data would
+              remain important in deployment.
+            </p>
+
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+
+  <!-- =========================
+     ROUTE RESULT MODAL
+     ========================= -->
+
+  <div id="routeModal" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(15,39,71,.18);
+    z-index:9999;
+    padding:35px;
+    overflow:auto;
+  ">
+
+    <div style="
+      max-width:1500px;
+      margin:auto;
+    ">
+
+      <div class="card">
+
+        <div class="card-head">
+
+          ROUTE OPTIMIZATION RESULT
+
+          <button class="btn" style="padding:7px 12px" onclick="closeRoute()">
+            Close
+          </button>
+
+        </div>
+
+
+        <div class="card-body">
+
+          <div class="route-layout">
+
+            <div>
+
+              <div id="routeMap" class="route-map"></div>
+
+              <div class="notice" id="routeSource"></div>
+
+            </div>
+
+
+            <div>
+
+              <div class="route-summary" id="routeSummary"></div>
+
+              <div class="route-list" id="routeList"></div>
+
+              <div class="notice" id="routeDisclaimer"></div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    /* ============================================================
+       CONFIG
+       ============================================================ */
+
+    const API_BASE = 'http://127.0.0.1:8000';
+
+
+    /* ============================================================
+       LOCATIONS
+       ============================================================ */
+
+    const places = [
+
+      // ASSAM
+
+      ['Guwahati', 'Assam', 26.1445, 91.7362],
+      ['Guwahati Railway Station', 'Assam', 26.1866, 91.7506],
+      ['Lokpriya Gopinath Bordoloi International Airport', 'Assam', 26.1061, 91.5859],
+      ['Gauhati Medical College & Hospital', 'Assam', 26.1398, 91.7676],
+      ['Dibrugarh', 'Assam', 27.4728, 94.9120],
+      ['Dibrugarh Railway Station', 'Assam', 27.4830, 94.9030],
+      ['Silchar', 'Assam', 24.8333, 92.7789],
+      ['Silchar Medical College & Hospital', 'Assam', 24.6800, 92.7620],
+      ['Jorhat', 'Assam', 26.7509, 94.2037],
+      ['Tinsukia', 'Assam', 27.4922, 95.3468],
+
+
+      // ARUNACHAL PRADESH
+
+      ['Itanagar', 'Arunachal Pradesh', 27.0844, 93.6053],
+      ['Naharlagun', 'Arunachal Pradesh', 27.1048, 93.6952],
+      ['Naharlagun Railway Station', 'Arunachal Pradesh', 27.1038, 93.6950],
+      ['Tawang', 'Arunachal Pradesh', 27.5860, 91.8590],
+      ['Bomdila', 'Arunachal Pradesh', 27.2648, 92.4247],
+      ['Pasighat', 'Arunachal Pradesh', 28.0662, 95.3268],
+      ['Ziro', 'Arunachal Pradesh', 27.5449, 93.8196],
+
+
+      // MEGHALAYA
+
+      ['Shillong', 'Meghalaya', 25.5788, 91.8933],
+      ['Shillong Civil Hospital', 'Meghalaya', 25.5745, 91.8797],
+      ['Shillong Airport', 'Meghalaya', 25.7036, 91.9787],
+      ['Tura', 'Meghalaya', 25.5144, 90.2031],
+      ['Nongpoh', 'Meghalaya', 25.9030, 91.8788],
+      ['Cherrapunji', 'Meghalaya', 25.2840, 91.7210],
+
+
+      // MANIPUR
+
+      ['Imphal', 'Manipur', 24.8170, 93.9368],
+      ['Imphal International Airport', 'Manipur', 24.7599, 93.8967],
+      ['Regional Institute of Medical Sciences', 'Manipur', 24.8070, 93.9497],
+      ['Jawaharlal Nehru Institute of Medical Sciences', 'Manipur', 24.8175, 93.9495],
+      ['Moreh', 'Manipur', 24.2539, 94.3028],
+      ['Thoubal', 'Manipur', 24.6383, 94.0106],
+
+
+      // MIZORAM
+
+      ['Aizawl', 'Mizoram', 23.7271, 92.7176],
+      ['Aizawl Civil Hospital', 'Mizoram', 23.7316, 92.7160],
+      ['Lengpui Airport', 'Mizoram', 23.8406, 92.6197],
+      ['Lunglei', 'Mizoram', 22.8873, 92.7361],
+      ['Champhai', 'Mizoram', 23.4670, 93.3260],
+
+
+      // NAGALAND
+
+      ['Kohima', 'Nagaland', 25.6751, 94.1086],
+      ['Kohima Civil Hospital', 'Nagaland', 25.6667, 94.1026],
+      ['Dimapur', 'Nagaland', 25.8629, 93.7538],
+      ['Dimapur Railway Station', 'Nagaland', 25.8827, 93.7710],
+      ['Dimapur Airport', 'Nagaland', 25.8839, 93.7712],
+      ['Mokokchung', 'Nagaland', 26.3220, 94.5180],
+
+
+      // TRIPURA
+
+      ['Agartala', 'Tripura', 23.8315, 91.2868],
+      ['Agartala Railway Station', 'Tripura', 23.8481, 91.2787],
+      ['Maharaja Bir Bikram Airport', 'Tripura', 23.8860, 91.2405],
+      ['Agartala Government Medical College', 'Tripura', 23.8340, 91.2860],
+      ['Udaipur', 'Tripura', 23.5330, 91.4830],
+      ['Dharmanagar', 'Tripura', 24.3760, 92.1690],
+
+
+      // SIKKIM
+
+      ['Gangtok', 'Sikkim', 27.3389, 88.6065],
+      ['STNM Hospital, Gangtok', 'Sikkim', 27.3314, 88.6126],
+      ['Rangpo', 'Sikkim', 27.1773, 88.5330],
+      ['Namchi', 'Sikkim', 27.1667, 88.3500],
+      ['Pelling', 'Sikkim', 27.3000, 88.2400],
+      ['Pakyong Airport', 'Sikkim', 27.2310, 88.5870]
+
+    ];
+
+
+    /* ============================================================
+       DEMO ROAD DATA
+       ============================================================ */
+
+    
+
+
+    /* ============================================================
+       GLOBAL VARIABLES
+       ============================================================ */
+
+    let dashboardMap;
+    let routeMap;
+    let routeLayers = [];
+    let charts = {};
+    let roadData = [];      // real roads, populated on load
+    let vehicleData = [];   // real vehicles, populated on load
+    let incidentData = [];  // real incidents, populated on load
+ 
+
+
+    const riskColor = r =>
+      r === 'high'
+        ? '#c83d4a'
+        : r === 'medium'
+          ? '#c77916'
+          : '#16845b';
+
+
+    const fmt = n =>
+      Number(n).toLocaleString('en-IN');
+
+    function showToast(message, type = 'info') {
+      let container = document.getElementById('toastContainer');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        document.body.appendChild(container);
+      }
+    const colors = { info: '#1d65c1', success: '#16845b', error: '#c83d4a', warning: '#c77916' };
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.background = colors[type] || colors.info;
+    toast.textContent = message;
+    container.appendChild(toast);
+   requestAnimationFrame(() => toast.classList.add('show'));
+   setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 4000);
+  }
+
+function setStatLoading(loading) {
+  ['statRoads', 'statHigh', 'statCondition', 'statAlerts'].forEach(id => {
+    const el = document.getElementById(id);
+    if (loading) { el.textContent = '——'; el.classList.add('skeleton'); }
+    else { el.classList.remove('skeleton'); }
+  });
+}
+
+
+    /* ============================================================
+       PLACE DROPDOWNS
+       ============================================================ */
+
+    function initPlaces() {
+
+      ['source', 'destination'].forEach((id, ix) => {
+
+        const select =
+          document.getElementById(id);
+
+        select.innerHTML =
+          places
+            .map(
+              (p, i) =>
+                `<option value="${i}">
+                ${p[0]} (${p[1]})
+              </option>`
+            )
+            .join('');
+
+        select.value =
+          ix === 0
+            ? '0'
+            : '3';
+
+      });
+
+    }
+
+
+    /* ============================================================
+       DASHBOARD MAP
+       ============================================================ */
+
+    async function initDashboardMap() {
+ 
+  dashboardMap = L.map('dashboardMap').setView([25.5, 92.5], 6);
+ 
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 18
+  }).addTo(dashboardMap);
+ 
+  /* Curated demo places (source/destination dropdowns) -- kept as-is */
+  places.forEach(p => {
+    L.circleMarker([p[2], p[3]], {
+      radius: 5, color: '#fff', weight: 1, fillColor: '#1d65c1', fillOpacity: .9
+    }).addTo(dashboardMap).bindPopup(`<b>${p[0]}</b><br>${p[1]}`);
+  });
+ 
+  /* Real hospitals/warehouses/markets from OpenStreetMap -- actual dataset, not curated list */
+  try {
+    const locRes = await fetch(API_BASE + '/api/locations?map_sample=true');
+    const realLocations = await locRes.json();
+ 
+    realLocations.forEach(l => {
+      const icon = { hospital: '#c83d4a', warehouse: '#c77916', market: '#1aa7a1' }[l.type] || '#7991aa';
+      L.circleMarker([l.lat, l.lon], {
+        radius: 3, color: icon, weight: 1.5, fillColor: '#fff', fillOpacity: .7
+      }).addTo(dashboardMap).bindPopup(`<b>${l.name}</b><br>${l.type.replace('_',' ')} · ${l.state}`);
+    });
+  } catch (e) {
+    console.error('Could not load real locations:', e);
+  }
+ 
+  /* Real road risk markers -- fetched from backend, sampled to ~400 for performance */
+  try {
+    const res = await fetch(API_BASE + '/api/roads?map_sample=true');
+    roadData = await res.json();
+ 
+    roadData.forEach(r => {
+      L.circleMarker([r.lat, r.lon], {
+        radius: 6, color: '#fff', weight: 1,
+        fillColor: riskColor(r.risk_level), fillOpacity: .9
+      }).addTo(dashboardMap).bindPopup(
+        `<b>${r.name}</b> (${r.state})<br>Risk: ${r.risk_level.toUpperCase()}<br>Condition: ${r.condition_score}`
+      );
+    });
+  } catch (e) {
+    console.error('Could not load real road data for map:', e);
+  }
+}
+ 
+
+   
+
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+
+    async function renderTables() {
+ 
+  /* --- Road table: real data, sorted risk-first by the backend's natural order --- */
+  try {
+    const res = await fetch(API_BASE + '/api/roads?limit=150');
+    const roads = await res.json();
+ 
+    document.getElementById('roadTable').innerHTML = roads.map(r => `
+      <tr>
+        <td>${r.name}</td>
+        <td>${r.state}</td>
+        <td>${r.road_type}</td>
+        <td class="risk-${r.risk_level}">${r.risk_level.toUpperCase()}</td>
+        <td>${r.avg_rainfall} mm</td>
+        <td>${r.slope_proxy}°</td>
+        <td>${r.condition_score}</td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    document.getElementById('roadTable').innerHTML =
+      `<tr><td colspan="7">Could not load road data. Is the backend running?</td></tr>`;
+  }
+ 
+  /* --- Vehicle table: real vehicles with backend-computed ETA --- */
+  try {
+    const res = await fetch(API_BASE + '/api/vehicles');
+    vehicleData = await res.json();
+ 
+    document.getElementById('vehicleTable').innerHTML = vehicleData.map(v => `
+      <tr>
+        <td>${v.vehicle_id}</td>
+        <td>${v.vehicle_type}</td>
+        <td>${v.cargo_type.replace('_',' ')}</td>
+        <td>${v.destination}</td>
+        <td>${v.status.replace('_',' ')}</td>
+        <td>${v.eta_minutes} min</td>
+        <td class="${v.route_status === 'SAFE' ? 'risk-low' : 'risk-high'}">${v.route_status}</td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    document.getElementById('vehicleTable').innerHTML =
+      `<tr><td colspan="7">Could not load vehicle data. Is the backend running?</td></tr>`;
+  }
+ 
+  /* --- Incident table: real incidents from backend --- */
+  await refreshIncidentTable();
+}
+ 
+ 
+async function refreshIncidentTable() {
+  try {
+    const res = await fetch(API_BASE + '/api/incidents');
+    incidentData = await res.json();
+ 
+    document.getElementById('incidentTable').innerHTML = incidentData.slice().reverse().map(i => `
+      <tr>
+        <td>${i.road_name}</td>
+        <td class="risk-${i.severity.toLowerCase()}">${i.severity}</td>
+        <td>${i.description}</td>
+        <td>${i.status}</td>
+      </tr>
+    `).join('') || `<tr><td colspan="4">No incidents reported yet.</td></tr>`;
+  } catch (e) {
+    console.error('Could not load incidents:', e);
+  }
+}
+
+    /* ============================================================
+       NETWORK INTELLIGENCE
+       ============================================================ */
+
+    async function renderNetwork() {
+  try {
+    const res = await fetch(API_BASE + '/api/roads/summary');
+    const summary = await res.json();
+ 
+    document.getElementById('statRoads').textContent = fmt(summary.total_roads);
+    document.getElementById('statHigh').textContent = summary.high_risk_count;
+    document.getElementById('statCondition').textContent = summary.avg_condition_score;
+    document.getElementById('statAlerts').textContent = summary.active_incidents;
+  } catch (e) {
+    console.error('Could not load summary:', e);
+  }
+ 
+  document.getElementById('aiNetwork').innerHTML = `
+    <div class="ai-row"><div class="label">Network Status</div><div class="value">Monitoring Active</div></div>
+    <div class="ai-row"><div class="label">Risk Assessment</div><div class="value">Continuous network analysis</div></div>
+    <div class="ai-row"><div class="label">Decision support</div><div class="value">Risk prediction → route ranking → recommended path</div></div>
+  `;
+ 
+  /* Real high/medium risk roads become the alerts feed */
+  try {
+    const res = await fetch(API_BASE + '/api/roads?risk_level=high&limit=6');
+    const highRisk = await res.json();
+ 
+    document.getElementById('alerts').innerHTML = highRisk.map(r => `
+      <div class="alert">
+        <div class="alert-dot" style="background:${riskColor(r.risk_level)}"></div>
+        <div>
+          <div class="alert-title">${r.name}</div>
+          <div class="alert-meta">${r.risk_level.toUpperCase()} predicted risk · Rainfall ${r.avg_rainfall} mm · Slope ${r.slope_proxy}°</div>
+        </div>
+      </div>
+    `).join('') || `<div style="color:var(--muted); font-size:12px;">No high-risk roads currently flagged.</div>`;
+  } catch (e) {
+    console.error('Could not load alerts:', e);
+  }
+}
+    /* ============================================================
+       PAGE NAVIGATION
+       ============================================================ */
+
+    function showPage(id) {
+
+      document
+        .querySelectorAll('.page')
+        .forEach(
+          x => x.classList.remove('active')
+        );
+
+
+      document
+        .getElementById(id)
+        .classList.add('active');
+
+
+      document
+        .querySelectorAll('.nav button')
+        .forEach(
+          x =>
+            x.classList.toggle(
+              'active',
+              x.dataset.page === id
+            )
+        );
+
+
+      document.getElementById(
+        'pageTitle'
+      ).textContent =
+
+        id === 'roads'
+          ? 'ROAD NETWORK'
+          : id === 'vehicles'
+            ? 'VEHICLES'
+            : id === 'incidents'
+              ? 'INCIDENT MANAGEMENT'
+              : id === 'analytics'
+                ? 'ANALYTICS'
+                : 'DASHBOARD';
+
+
+      if (id === 'analytics') {
+        setTimeout(
+          initCharts,
+          50
+        );
+      }
+
+    }
+
+
+    document
+      .querySelectorAll('.nav button')
+      .forEach(
+        b =>
+          b.addEventListener(
+            'click',
+            () => showPage(b.dataset.page)
+          )
+      );
+
+
+    /* ============================================================
+       CHARTS
+       ============================================================ */
+
+    async function initCharts() {
+ 
+  let analytics;
+  try {
+    const res = await fetch(API_BASE + '/api/analytics');
+    analytics = await res.json();
+  } catch (e) {
+    console.error('Could not load analytics:', e);
+    return;
+  }
+ 
+  const mk = (id, type, data, options = {}) => {
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart(document.getElementById(id), {
+      type, data,
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: type === 'doughnut', position: 'bottom' } },
+        ...options
+      }
+    });
+  };
+ 
+  const rd = analytics.risk_distribution || {};
+
+mk('riskChart', 'doughnut', {
+  labels: ['Low', 'Medium', 'High'],
+  datasets: [{
+    data: [
+      rd.low || 0,
+      rd.medium || 0,
+      rd.high || 0
+    ]
+  }]
+});
+
+
+const it = analytics.incident_types || {};
+
+mk('rainChart', 'bar', {
+  labels: Object.keys(it).length
+    ? Object.keys(it).map(k => k.replace(/_/g, ' '))
+    : ['No incidents yet'],
+
+  datasets: [{
+    label: 'Incident count',
+    data: Object.keys(it).length
+      ? Object.values(it)
+      : [0]
+  }]
+}, {
+  scales: {
+    y: {
+      beginAtZero: true
+    }
+  }
+});
+
+
+const cb = analytics.condition_buckets || {};
+
+mk('conditionChart', 'bar', {
+  labels: Object.keys(cb),
+  datasets: [{
+    label: 'Road count',
+    data: Object.values(cb)
+  }]
+}, {
+  scales: {
+    y: {
+      beginAtZero: true
+    }
+  }
+});
+
+
+const hs = analytics.high_risk_by_state || {};
+
+mk('featureChart', 'bar', {
+  labels: Object.keys(hs),
+  datasets: [{
+    label: 'High-risk roads',
+    data: Object.values(hs)
+  }]
+}, {
+  plugins: {
+    legend: {
+      display: false
+    }
+  },
+
+  scales: {
+    y: {
+      beginAtZero: true
+    }
+  }
+});
+    }
+ 
+
+    /* ============================================================
+       ROUTE POINT
+       ============================================================ */
+
+    function routePoint(i) {
+
+      const p =
+        places[Number(i)];
+
+
+      return {
+        lat: p[2],
+        lon: p[3],
+        name: p[0],
+        state: p[1]
+      };
+
+    }
+
+
+    /* ============================================================
+       ANALYZE ROUTE
+       ============================================================ */
+
+    async function analyzeRoute() {
+
+      const btn =
+        document.getElementById(
+          'analyzeBtn'
+        );
+
+
+      btn.disabled = true;
+
+      btn.innerHTML =
+        '<span class="spinner"></span>Analyzing';
+
+
+      const payload = {
+
+        source:
+          routePoint(
+            document.getElementById(
+              'source'
+            ).value
+          ),
+
+        destination:
+          routePoint(
+            document.getElementById(
+              'destination'
+            ).value
+          ),
+
+        cargo_type:
+          document.getElementById(
+            'cargo'
+          ).value,
+
+        priority:
+          document.getElementById(
+            'priority'
+          ).value
+
+      };
+
+
+      if (
+        payload.source.name ===
+        payload.destination.name
+      ) {
+
+        showToast('Please choose different source and destination.', 'warning');
+        btn.disabled = false;
+        btn.textContent = 'Analyze Route';
+
+        return;
+      }
+
+
+      try {
+
+        const res =
+          await fetch(
+            API_BASE +
+            '/api/optimize-route',
+            {
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json'
+              },
+
+              body:
+                JSON.stringify(
+                  payload
+                )
+            }
+          );
+
+
+        if (!res.ok) {
+
+          throw new Error(
+            await res.text()
+          );
+
+        }
+
+
+        const data =
+          await res.json();
+
+
+        renderRouteResult(data);
+
+
+        document.getElementById(
+          'routeModal'
+        ).style.display =
+          'block';
+
+
+        setTimeout(
+          () => {
+
+            if (routeMap) {
+              routeMap.invalidateSize();
+            }
+
+          },
+          100
+        );
+
+      }
+
+      catch (e) {
+
+        showToast('Backend not reachable. Start the FastAPI server first.', 'error');
+
+      }
+
+      finally {
+
+        btn.disabled = false;
+
+        btn.textContent =
+          'Analyze Route';
+
+      }
+
+    }
+
+
+    document
+      .getElementById('analyzeBtn')
+      .addEventListener(
+        'click',
+        analyzeRoute
+      );
+
+
+    /* ============================================================
+       ROUTE RESULT
+       ============================================================ */
+
+    function renderRouteResult(data) {
+
+      if (routeMap) {
+        routeMap.remove();
+      }
+
+
+      routeMap =
+        L.map('routeMap')
+          .setView(
+            [
+              data.source.lat,
+              data.source.lon
+            ],
+            7
+          );
+
+
+      L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          attribution:
+            '© OpenStreetMap contributors'
+        }
+      ).addTo(routeMap);
+
+
+      routeLayers = [];
+
+
+      const bounds = [];
+
+
+      data.routes.forEach(
+        (r, i) => {
+
+          const latlngs =
+            (r.geometry || [])
+              .map(
+                c => [
+                  c[1],
+                  c[0]
+                ]
+              );
+
+
+          if (latlngs.length < 2) {
+            return;
+          }
+
+
+          const line =
+            L.polyline(
+              latlngs,
+              {
+                color:
+                  r.recommended
+                    ? '#16845b'
+                    : '#0B3D91',
+
+                weight:
+                  r.recommended
+                    ? 7
+                    : 4,
+
+                opacity:
+                  r.recommended
+                    ? .95
+                    : .65,
+
+                dashArray:
+                  r.recommended
+                    ? null
+                    : '10 8'
+              }
+            )
+              .addTo(routeMap);
+
+
+          line.bindPopup(
+            `<b>${r.label}</b>
+           <br>Risk: ${r.risk_score}%
+           <br>Distance: ${r.distance_km} km
+           <br>ETA: ${r.eta_minutes} min`
+          );
+
+
+          routeLayers.push(line);
+
+
+          latlngs.forEach(
+            x => bounds.push(x)
+          );
+
+        }
+      );
+
+
+      /* Source marker */
+
+      L.marker(
+        [
+          data.source.lat,
+          data.source.lon
+        ]
+      )
+        .addTo(routeMap)
+        .bindPopup(
+          `<b>SOURCE</b><br>${data.source.name}`
+        )
+        .openPopup();
+
+
+      /* Destination marker */
+
+      L.marker(
+        [
+          data.destination.lat,
+          data.destination.lon
+        ]
+      )
+        .addTo(routeMap)
+        .bindPopup(
+          `<b>DESTINATION</b><br>${data.destination.name}`
+        );
+
+
+      bounds.push(
+        [
+          data.source.lat,
+          data.source.lon
+        ],
+
+        [
+          data.destination.lat,
+          data.destination.lon
+        ]
+      );
+
+
+      if (bounds.length) {
+        routeMap.fitBounds(
+          bounds,
+          {
+            padding: [100, 100],
+            maxZoom: 12
+          }
+        );
+      }
+
+
+      /* Best route */
+
+      const best =
+        data.routes[
+        data.recommended_index
+        ];
+
+
+      if (!best) {
+        return;
+      }
+
+
+      document.getElementById(
+        'routeSummary'
+      ).innerHTML = `
+
+      <div class="metric">
+
+        <span>
+          Risk
+        </span>
+
+        <b>
+          ${best.risk_score}%
+        </b>
+
+      </div>
+
+
+      <div class="metric">
+
+        <span>
+          Distance
+        </span>
+
+        <b>
+          ${best.distance_km} km
+        </b>
+
+      </div>
+
+
+      <div class="metric">
+
+        <span>
+          ETA
+        </span>
+
+        <b>
+          ${Math.floor(
+        best.eta_minutes / 60
+      )}h
+          ${best.eta_minutes % 60}m
+        </b>
+
+      </div>
+
+    `;
+
+
+      /* Route list */
+
+      document.getElementById(
+        'routeList'
+      ).innerHTML =
+
+        data.routes
+          .map(
+            (r, i) => `
+
+            <div
+              class="route-option ${r.recommended
+                ? 'recommended'
+                : 'alternative'
+              }"
+            >
+
+              <div class="route-top">
+
+                <div class="route-name">
+
+                  ${r.recommended
+                ? '🟢'
+                : '🔵'
+              }
+
+                  ${i === 0
+                ? 'Route A'
+                : 'Route ' +
+                String.fromCharCode(
+                  65 + i
+                )
+              }
+
+                  ·
+
+                  ${data.source.name}
+
+                  →
+
+                  ${data.destination.name}
+
+                </div>
+
+
+                <span
+                  class="badge ${r.risk_level === 'high'
+                ? 'red'
+                : r.risk_level === 'medium'
+                  ? 'orange'
+                  : 'green'
+              }"
+                >
+                  ${r.label}
+                </span>
+
+              </div>
+
+
+              <div class="route-metrics">
+
+                <div>
+                  Distance
+
+                  <strong>
+                    ${r.distance_km} km
+                  </strong>
+                </div>
+
+
+                <div>
+                  ETA
+
+                  <strong>
+                    ${Math.floor(
+                r.eta_minutes / 60
+              )}h
+                    ${r.eta_minutes % 60}m
+                  </strong>
+                </div>
+
+
+                <div>
+
+                  Predicted risk
+
+                  <strong
+                    class="risk-${r.risk_level}"
+                  >
+                    ${r.risk_score}%
+                    ·
+                    ${r.risk_level.toUpperCase()}
+                  </strong>
+
+                </div>
+
+              </div>
+
+
+              <div class="why">
+
+                Average rainfall:
+                ${r.avg_rainfall} mm
+
+                ·
+
+                Average slope:
+                ${r.avg_slope}°
+
+                ·
+
+                Condition:
+                ${r.avg_condition}/100
+
+                <br>
+
+                <b>Why:</b>
+
+                ${r.recommended
+                ? (
+                  data.recommendation_reason || []
+                ).join('; ') + '.'
+                : 'Higher optimization score than the selected route.'
+              }
+
+              </div>
+
+            </div>
+
+          `
+          )
+          .join('');
+
+
+      document.getElementById(
+        'routeSource'
+      ).textContent =
+
+        `Routing source: ${data.routing_source === 'OSRM'
+          ? 'OSRM road network'
+          : 'Demo fallback geometry'
+        }
+      · AI model: ${data.model}`;
+
+
+      document.getElementById(
+        'routeDisclaimer'
+      ).textContent =
+        data.disclaimer || '';
+
+    }
+
+
+    /* ============================================================
+       CLOSE ROUTE MODAL
+       ============================================================ */
+
+    function closeRoute() {
+
+      document.getElementById(
+        'routeModal'
+      ).style.display =
+        'none';
+
+    }
+
+
+    /* ============================================================
+       INCIDENT REPORT
+       ============================================================ */
+
+    document.getElementById('incidentBtn').addEventListener('click', async () => {
+  const road = document.getElementById('incidentRoad').value.trim();
+  const sev = document.getElementById('incidentSeverity').value;
+  const desc = document.getElementById('incidentDescription').value.trim();
+  
+ 
+  if (!desc) { showToast('Please enter a description.', 'warning'); return; }
+ 
+  try {
+    const res = await fetch(API_BASE + '/api/incidents', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        road_name: road || 'Unspecified road',
+        severity: sev,
+        description: desc
+      })
+    });
+ 
+    if (!res.ok) throw new Error(await res.text());
+ 
+    const created = await res.json();
+    showToast(`Classified as "${created.incident_type.replace('_',' ')}" — added to dashboard.`, 'success');
+    document.getElementById('incidentRoad').value = '';
+    document.getElementById('incidentDescription').value = '';
+ 
+    await refreshIncidentTable();
+    await renderNetwork();   // refresh stat cards + alerts in case risk changed
+ 
+  } catch (e) {
+    showToast('Backend not reachable. Start the FastAPI server first.', 'error');
+  }
+});
+
+    /* ============================================================
+       CLOCK
+       ============================================================ */
+
+    function clock() {
+
+      document.getElementById(
+        'clock'
+      ).textContent =
+
+        new Date().toLocaleTimeString(
+          'en-IN',
+          {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          }
+        );
+
+    }
+
+
+    setInterval(
+      clock,
+      1000
+    );
+    
+
+
+    /* ============================================================
+       INITIALIZE
+       ============================================================ */
+
+   (async function init() {
+  clock();
+  initPlaces();
+  await initDashboardMap();
+  await renderTables();
+  await renderNetwork();
+  await initCharts();
+})();
+ 
+
+  </script>
+
+</body>
+
+</html>
