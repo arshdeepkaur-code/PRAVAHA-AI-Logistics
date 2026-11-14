@@ -1,0 +1,9 @@
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+main_backup.py
+index_backup.html
+.DS_Store
